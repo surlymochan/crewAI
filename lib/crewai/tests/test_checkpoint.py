@@ -460,6 +460,13 @@ class TestJsonProviderFork:
         with pytest.raises(FileNotFoundError, match="gone.json"):
             await JsonProvider().afrom_checkpoint(str(tmp_path / "gone.json"))
 
+    def test_checkpoint_rejects_parent_id_traversal(self, tmp_path: Path) -> None:
+        with pytest.raises(ValueError, match="escapes checkpoint directory"):
+            JsonProvider().checkpoint(
+                "{}", str(tmp_path / "cp"), parent_id="../../../../escaped"
+            )
+        assert list(tmp_path.iterdir()) == []
+
     def test_checkpoint_fork_branch_subdir(self) -> None:
         provider = JsonProvider()
         with tempfile.TemporaryDirectory() as d:

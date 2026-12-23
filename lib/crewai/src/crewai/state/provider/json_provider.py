@@ -169,6 +169,13 @@ def _build_path(
         The target file path.
     """
     _safe_branch(directory, branch)
+    if parent_id and ("/" in parent_id or "\\" in parent_id or "\x00" in parent_id):
+        # parent_id is embedded in the filename; separators in it would
+        # turn the filename into a path escaping the branch directory
+        # (branch itself is already validated by _safe_branch).
+        raise ValueError(
+            f"Parent checkpoint id escapes checkpoint directory: {parent_id!r}"
+        )
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
     short_uuid = uuid.uuid4().hex[:8]
     parent_suffix = parent_id or "none"
